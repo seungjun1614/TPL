@@ -1,4 +1,4 @@
-# Temporal Perspective Learning · ICLR 2027
+# Temporal Perspective Learning
 
 **Off-policy RL Framework for Learning from Diverse Temporal Perspectives**
 
