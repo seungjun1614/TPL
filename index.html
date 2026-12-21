@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#ffffff">
+  <title>Off-policy RL Framework for Learning from Diverse Temporal Perspectives</title>
+  <meta name="description" content="Temporal Perspective Learning (TPL) uses a shared set of experiences to train policies that weight future rewards differently. Explore the method and results across 24 continuous-control tasks.">
+  <meta name="author" content="Seungjun Oh, Jongchan Park, Yusung Kim">
+  <meta name="citation_conference_title" content="International Conference on Learning Representations">
+  <meta name="citation_publication_date" content="2027">
+  <meta name="citation_title" content="Off-policy RL Framework for Learning from Diverse Temporal Perspectives">
+  <meta name="citation_author" content="Seungjun Oh">
+  <meta name="citation_author" content="Jongchan Park">
+  <meta name="citation_author" content="Yusung Kim">
+  <meta name="citation_pdf_url" content="https://openreview.net/pdf?id=j1kInfIGjy">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="[ICLR 2027] Off-policy RL Framework for Learning from Diverse Temporal Perspectives">
+  <meta property="og:description" content="How can learning several ways to value future rewards improve a single policy?">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="project.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true" width="0" height="0">
+  <symbol id="file" viewBox="0 0 24 24"><path d="M14 2.5H6.5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-11zM14 2.5v6h5.5M8.5 12.5h7M8.5 16h5"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6.5-2.5-10-1.5v14c3.5-1 7-.5 10 1.5 3-2 6.5-2.5 10-1.5v-14C18.5 3.5 15 4 12 6v14"/></symbol>
+  <symbol id="quote" viewBox="0 0 24 24"><path d="M9 4.5C5 5 4 7.5 4 11h5v7H2v-6c0-5.4 2-8.7 7-9.5Zm12 0C17 5 16 7.5 16 11h5v7h-7v-6c0-5.4 2-8.7 7-9.5Z" fill="currentColor" stroke="none" transform="translate(.5 1.5)"/></symbol>
+
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15.5 5V4a1.5 1.5 0 0 0-1.5-1.5H4A1.5 1.5 0 0 0 2.5 4v10A1.5 1.5 0 0 0 4 15.5h1"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5.5 5.5L20 6"/></symbol>
+  <symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+</svg>
+<header>
+  <div class="bar">
+    <a class="logo" href="#overview" aria-label="TPL — Temporal Perspective Learning"><img width="41" height="34" src="assets/mark.svg" alt="">TPL</a>
+    <nav id="navigation" aria-label="Page sections">
+      <a href="#overview" aria-current="location">Overview</a>
+      <a href="#abstract">Abstract</a>
+      <a href="#method">Method</a>
+      <a href="#results">Results</a>
+      <a href="#citation">Citation</a>
+    </nav>
+    <button class="menu" aria-label="Menu" aria-controls="navigation" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#menu"/></svg></button>
+  </div>
+</header>
+<main id="main">
+  <section id="overview" class="hero" aria-labelledby="title">
+    <div class="venue">ICLR 2027</div>
+    <h1 id="title">Off-policy RL Framework for Learning <br>from <span>Diverse Temporal Perspectives</span></h1>
+    <div class="authors">
+      <span>Seungjun Oh<sup>1</sup></span>
+      <span>Jongchan Park<sup>1</sup></span>
+      <span aria-describedby="corresponding-author">Yusung Kim<sup>1,2<span class="corresponding-mark">*</span></sup></span>
+    </div>
+    <div class="affiliations">
+      <span><sup>1</sup>Department of Artificial Intelligence, Sungkyunkwan University</span>
+      <span><sup>2</sup>PLAIF</span>
+    </div>
+    <p class="corresponding" id="corresponding-author"><span class="corresponding-mark">*</span> Corresponding author</p>
+    <div class="actions">
+      <a class="btn primary" href="https://openreview.net/pdf?id=j1kInfIGjy" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#file"/></svg>Paper</a>
+      <a class="btn" href="https://openreview.net/forum?id=j1kInfIGjy" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#book"/></svg>OpenReview</a>
+      <a class="btn" href="#citation"><svg class="icon" aria-hidden="true"><use href="#quote"/></svg>BibTeX</a>
+    </div>
+    <figure class="art">
+      <picture>
+        <source media="(max-width: 720px)" srcset="assets/perspectives-mobile.svg" width="450" height="457">
+        <img src="assets/perspectives.svg" width="1040" height="370" fetchpriority="high"
+             alt="The same driving scene passes through a prism. Early emphasis favors reacting to traffic, the reference uses standard discounting, and later emphasis favors preparing for the turn ahead.">
+      </picture>
+      <figcaption class="summary">
+        <strong>Temporal Perspective Learning (TPL)</strong> trains multiple policies on the same experience.<br>
+        Each policy assigns different weights to rewards based on when they arrive.
+      </figcaption>
+    </figure>
+  </section>
+  <section class="wash" id="abstract" aria-labelledby="abstract-title">
+    <div class="reading">
+      <h2 id="abstract-title">Abstract</h2>
+      <div>
+        <p>Reinforcement learning typically trains a policy with a fixed discount factor, assigning exponentially less weight to rewards further in the future. We introduce <strong>Temporal Perspective Learning (TPL)</strong>, an off-policy actor–critic framework that jointly learns policies under different temporal weightings of the same rewards to improve learning for the standard discounted objective.</p>
+        <p>TPL refers to these temporal weightings as temporal perspectives and jointly trains a shared actor and a shared critic conditioned on these perspectives. Unlike prior approaches that decompose a single policy’s value across multiple horizons, TPL learns perspective-specific policies and evaluates the consequences of following each policy. This shared architecture allows learning across diverse temporal preferences to influence the policy associated with the standard discounted objective.</p>
+        <p>Experiments on <strong>24 continuous-control tasks across three benchmark suites</strong> demonstrate improved performance over the evaluated baselines. Ablations further support the benefits of jointly learning perspective-specific policies and values. The source code is included in the supplementary materials.</p>
+      </div>
+    </div>
+  </section>
+  <section id="method" class="wrap" aria-labelledby="method-title">
+    <h2 id="method-title">How TPL works</h2>
+    <p class="intro">A driver might brake to keep a safe distance from the car ahead or change lanes to prepare for an upcoming turn. Which action the driver prefers depends on how much weight they give to immediate and delayed outcomes.</p>
+    <div class="explorer">
+      <div class="explain">
+        <h3>Weighting future rewards</h3>
+        <p>Choose a perspective and move the slider to see how much a reward counts at each future step.</p>
+        <div class="choices" role="group" aria-label="Temporal perspective">
+          <button data-preset="early" aria-pressed="false"><i></i><span>Early emphasis</span></button>
+          <button data-preset="reference" aria-pressed="true"><i></i><span>Reference</span></button>
+          <button data-preset="late" aria-pressed="false"><i></i><span>Later emphasis</span></button>
+        </div>
+        <p id="interpretation" aria-live="polite">Equal mixing weights recover standard exponential discounting. TPL uses this policy to collect experience and evaluate performance.</p>
+      </div>
+      <div class="interactive">
+        <div class="readout"><span><span>Reward weight</span> <b id="weight">0.605</b></span><span><span>Future step</span> <b id="step">50</b></span></div>
+        <svg id="plot" viewBox="0 0 520 257" role="img" aria-label="Three illustrative reward weighting curves over the next 200 steps"></svg>
+        <label for="delay" class="sr-only">Future step when the reward arrives</label>
+        <input type="range" id="delay" min="0" max="200" value="50">
+      </div>
+    </div>
+    <details class="formula">
+      <summary>How are the curves calculated?</summary>
+      <p>This interactive example uses the four residual components in equations (5)–(9). We fix the discounts at 0.99 raised to the powers 8, 4, 2 and 1. The horizons adapt during training.</p>
+      <div class="equation">w<sub>α</sub>(t) = 4 ∑<sub>ℓ=1</sub><sup>4</sup> α<sub>ℓ</sub> φ<sub>ℓ</sub>(t)</div>
+      <p>The first component is φ₁(t) = γ₁ᵗ. Each subsequent component is the difference between two successive discount curves. The selected mixture is <b class="mixture"></b>. When all four weights are ¼, the differences cancel and only 0.99ᵗ remains.</p>
+    </details>
+    <div class="mechanism">
+      <div><h3>Shared experience</h3><p>Only the reference policy interacts with the environment. At each update, TPL pairs a transition from the replay buffer with a sampled temporal perspective.</p></div>
+      <div><h3>A conditioned actor</h3><p>The shared actor takes the state and perspective as inputs. It can choose different actions in the same state depending on which future rewards matter most.</p></div>
+      <div><h3>A conditioned critic</h3><p>The critic estimates the value of following that perspective’s policy. TPL combines its residual predictions with the same perspective weights to update the actor.</p></div>
+    </div>
+  </section>
+  <section id="results" class="wash" aria-labelledby="results-title">
+    <div class="wrap">
+      <h2 id="results-title">Experimental results</h2>
+      <p class="intro">We evaluated 24 tasks with four seeds per task and one million environment steps per run. Adding TPL raised the mean score on all three suites for each of the three algorithms below.</p>
+      <div class="switch" role="group" aria-label="Base algorithm">
+        <button data-model="SAC" aria-pressed="true">SAC</button>
+        <button data-model="Simba" aria-pressed="false">Simba</button>
+        <button data-model="TD-MPC2" aria-pressed="false">TD-MPC2</button>
+      </div>
+      <div class="comparison">
+        <div class="compare-top">
+          <h3>Mean scores by benchmark</h3>
+          <div class="legend"><span id="base-label">SAC</span><span id="tpl-label">SAC + TPL</span></div>
+        </div>
+        <div id="rows" aria-live="polite">
+          <div class="result">
+            <img src="assets/adroit.jpg" alt="" loading="lazy" width="96" height="82">
+            <div><h4>AdroitHand</h4><small>3 tasks · Success rate</small></div>
+            <div class="bars"><div><i style="width:76%"></i><b>0.76</b></div><div><i style="width:90%"></i><b>0.90</b></div></div>
+          </div>
+          <div class="result">
+            <img src="assets/dmcontrol.jpg" alt="" loading="lazy" width="96" height="82">
+            <div><h4>DMControl-Hard</h4><small>7 tasks · Normalized return</small></div>
+            <div class="bars"><div><i style="width:54%"></i><b>0.54</b></div><div><i style="width:69%"></i><b>0.69</b></div></div>
+          </div>
+          <div class="result">
+            <img src="assets/humanoid.jpg" alt="" loading="lazy" width="96" height="82">
+            <div><h4>HumanoidBench</h4><small>14 tasks · Normalized return</small></div>
+            <div class="bars"><div><i style="width:38%"></i><b>0.38</b></div><div><i style="width:79%"></i><b>0.79</b></div></div>
+          </div>
+        </div>
+        <p class="source" id="result-note"></p>
+        <details class="original">
+          <summary>View the full baseline comparison</summary>
+          <figure>
+            <div tabindex="0" role="region" aria-label="Original benchmark charts">
+              <img src="assets/benchmarks.png" width="1269" height="270" loading="lazy" alt="SAC, SAC+TD(Δ), CompQ, MR.Q and TPL. TPL has the highest mean in each of the three benchmark suites and in the HBench-Periodic subset.">
+            </div>
+            <figcaption class="source">Paper, Fig. 3 · Error bars show 95% confidence intervals. HBench-Periodic is a three-task subset of HumanoidBench.</figcaption>
+          </figure>
+        </details>
+      </div>
+      <div class="ablation">
+        <div><h3>Why condition both networks?</h3>
+          <p>On the hurdle, slide and stair tasks in HumanoidBench, the reference-only model scored 0.30. Conditioning the actor alone raised the mean to 0.41. When the critic also evaluated the policy for that perspective, the mean reached 0.55.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <caption class="sr-only">HBench-Periodic</caption>
+            <thead><tr><th scope="col">Variant</th><th scope="col">Mean</th><th scope="col">95% CI</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">No conditioning</th><td>0.30</td><td>0.28–0.31</td></tr>
+              <tr><th scope="row">No critic conditioning</th><td>0.41</td><td>0.35–0.47</td></tr>
+              <tr><th scope="row">Homogeneous horizons</th><td>0.24</td><td>0.17–0.30</td></tr>
+              <tr><th scope="row">Full TPL</th><td>0.55</td><td>0.44–0.66</td></tr>
+            </tbody>
+          </table>
+          <p class="source">Table 1 · Mean normalized scores on the three HBench-Periodic tasks</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="citation" class="wrap" aria-labelledby="cite-title">
+    <h2 id="cite-title">Citation</h2>
+    <div class="citation-box">
+      <div class="copybar">
+        <b>BibTeX</b>
+        <button id="copy-btn"><svg class="icon" aria-hidden="true"><use href="#copy"/></svg><span>Copy</span></button>
+      </div>
+      <pre><code id="bib">@inproceedings{oh2027temporal,
+  title     = {Off-policy {RL} Framework for Learning from Diverse Temporal Perspectives},
+  author    = {Oh, Seungjun and Park, Jongchan and Kim, Yusung},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2027},
+  url       = {https://openreview.net/forum?id=j1kInfIGjy}
+}</code></pre>
+      <span role="status" class="sr-only" id="copy-status"></span>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="bar">
+    <a class="logo" href="#overview" aria-label="TPL — Back to top"><img width="35" height="29" src="assets/mark.svg" alt="">TPL</a>
+    <span>Temporal Perspective Learning · ICLR 2027</span>
+    <div><a href="https://openreview.net/pdf?id=j1kInfIGjy" target="_blank" rel="noopener">Paper</a><a href="https://openreview.net/forum?id=j1kInfIGjy" target="_blank" rel="noopener">OpenReview</a></div>
+  </div>
+</footer>
+</body>
+</html>
